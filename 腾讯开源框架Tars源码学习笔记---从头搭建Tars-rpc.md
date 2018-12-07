@@ -1,6 +1,29 @@
 # 前言
-抱着学习的心态看了一段时间Tars的C++源码，获益良多。这时一个想法突然冒了出来，何不趁此机会把主体框架从头实现一遍呢，一方面自己理解更为深刻，另一方面也希望给有心学习Tars源码的人提供一些帮助。
+抱着学习的心态看了一段时间Tars的C++源码，获益良多。这时一个想法突然冒了出来，何不趁此机会把主体框架从头实现一遍呢，一方面自己理解更为深刻，另一方面也希望给有心学习Tars源码的人提供一些借鉴。
+
+* 操作系统版本：Ubuntu 18.04.1 LTS (GNU/Linux 4.15.0-42-generic x86_64)
+
+* GCC版本：gcc version 7.3.0 (Ubuntu 7.3.0-27ubuntu1~18.04) 
 
 # 1 RPC
 ## 1.1 	建立简单的epoll模型，完成与client端的收发测试
-[获取源码](https://github.com/Myicefrog/learn-tars/tree/v1.1)
+
+[获取源码](https://github.com/Myicefrog/learn-tars/tree/10d0f7a7c586840a22ed0d87fe7227f0ab3816f7)
+
+编译源码：直接执行./run.sh，会生成tar-demo与client
+
+运行tar-demo：
+
+![tar-demo](https://github.com/Myicefrog/tars-img/blob/master/img/1.1/tar-demo1.jpg)
+
+运行client：
+
+![client](https://github.com/Myicefrog/tars-img/blob/master/img/1.1/tar-client1.jpg)
+
+* tc_epoller.h 里的TC_Epoller是对epoll各个原生函数的封装
+
+* tc_epoll_server.h里的NetThread负责TC_Epoller的调度。
+
+![epoll模型示意图](https://github.com/Myicefrog/tars-img/blob/master/img/1.1/epoll.jpg)
+
+与平常使用习惯不同的地方，Tars里用epoll_event ev中的ev.data.u64作为ET_LISTEN、ET_CLOSE、ET_NOTIFY、ET_NET类型标识
