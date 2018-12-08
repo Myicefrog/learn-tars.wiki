@@ -27,3 +27,9 @@
 ![epoll模型示意图](https://github.com/Myicefrog/tars-img/blob/master/img/1.1/epoll.jpg)
 
 与平常使用习惯不同的地方，Tars里用epoll_event ev中的ev.data.u64作为ET_LISTEN、ET_CLOSE、ET_NOTIFY、ET_NET类型标识
+
+## 1.2 重构代码，封装原生socket
+
+[获取源码](https://github.com/Myicefrog/learn-tars/tree/8e12f399c6b902a3e8c89ddcbbf1e2df7a311e41)
+
+tc_socket.h中的TC_Socket是对原生socket的封装，同步修改tc_epoll_server中的相应代码
