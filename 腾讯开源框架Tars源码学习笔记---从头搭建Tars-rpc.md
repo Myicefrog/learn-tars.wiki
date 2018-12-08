@@ -32,4 +32,8 @@
 
 [获取源码](https://github.com/Myicefrog/learn-tars/tree/8e12f399c6b902a3e8c89ddcbbf1e2df7a311e41)
 
-tc_socket.h中的TC_Socket是对原生socket的封装，同步修改tc_epoll_server中的相应代码
+做完1.1，就已经嗅到了代码中的“坏味道”，NetThread中socket部分的代码是可以复用的，所以可以单独拿出来。
+
+tc_socket.h中的TC_Socket是对原生socket的封装，注意同步修改tc_epoll_server中的相应代码
+
+
