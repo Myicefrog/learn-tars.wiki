@@ -36,4 +36,13 @@
 
 tc_socket.h中的TC_Socket是对原生socket的封装，注意同步修改tc_epoll_server中的相应代码
 
+## 1.3 增加锁，条件变量和队列的封装，为多线程做准备
+
+[获取源码](https://github.com/Myicefrog/learn-tars/tree/3bdcf7abc5d8822d02908f926df5c983da609316)
+
+tc_thread_mutex.h 是对pthread_mutex_t的封装
+
+tc_thread_cond.h 是对pthread_cond_t的封装
+
+tc_monitor.h 与 tc_lock.h 提供了对tc_thread_cond.h与tc_thread_mutex.h的封装
 
