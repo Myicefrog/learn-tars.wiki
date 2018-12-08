@@ -46,3 +46,59 @@ tc_thread_cond.h 是对pthread_cond_t的封装
 
 tc_monitor.h 与 tc_lock.h 提供了对tc_thread_cond.h与tc_thread_mutex.h的封装
 
+简单梳理下使用关系：
+
+一般实际使用的是TC_ThreadLock::Lock，即：
+
+`typedef TC_LockT<TC_Monitor<T, P> > Lock;`
+
+这里面有两个元素，一是TC_LockT模板类，一是TC_Monitor模板类
+
+TC_Monitor的定义如下：
+
+`typedef TC_Monitor<TC_ThreadMutex, TC_ThreadCond> TC_ThreadLock;`
+
+举例说明使用逻辑：
+
+TC_LockT的构造函数调用了TC_Monitor的lock()方法：
+
+```
+TC_LockT(const T& mutex) : _mutex(mutex)  
+
+{  
+    //_mutex为TC_Monitor  
+    _mutex.lock();
+    _acquired = true;  
+}
+```
+
+TC_Monitor的lock()方法调用了TC_ThreadMutex的lock()方法：
+
+```   
+TC_LockT(const T& mutex) : _mutex(mutex)
+{
+    //_mutex为TC_ThreadMutex
+    _mutex.lock();
+    _acquired = true;
+}
+```
+
+TC_ThreadMutex的lock()方法调用了原生的pthread_mutex_lock
+
+```   
+void TC_ThreadMutex::lock() const
+{
+    int rc = pthread_mutex_lock(&_mutex);
+    if(rc != 0)
+    {
+        if(rc == EDEADLK)
+        {
+            cout<<"[TC_ThreadMutex::lock] pthread_mutex_lock dead lock error"<<rc<<endl;
+        }
+        else
+        {
+            cout<<"[TC_ThreadMutex::lock] pthread_mutex_lock error"<<rc<<endl;
+        }
+    }
+}
+```
