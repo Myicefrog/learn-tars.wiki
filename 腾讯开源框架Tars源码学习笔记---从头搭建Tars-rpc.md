@@ -46,7 +46,7 @@ tc_thread_cond.h 是对pthread_cond_t的封装
 
 tc_monitor.h 与 tc_lock.h 提供了对tc_thread_cond.h与tc_thread_mutex.h的封装
 
-简单梳理下使用关系：
+简单梳理下使用逻辑：
 
 一般实际使用的是TC_ThreadLock::Lock，即：
 
