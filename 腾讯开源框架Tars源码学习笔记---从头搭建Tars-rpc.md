@@ -52,7 +52,7 @@ tc_monitor.h 与 tc_lock.h 提供了对tc_thread_cond.h与tc_thread_mutex.h的�
 
 `typedef TC_LockT<TC_Monitor<T, P> > Lock;`
 
-这里面有两个元素，一是TC_LockT模板类，一是TC_Monitor模板类
+这里面有两个元素，一是TC_LockT模板类（在tc_lock.h中定义），一是TC_Monitor模板类
 
 TC_Monitor的定义如下：
 
@@ -102,3 +102,19 @@ void TC_ThreadMutex::lock() const
     }
 }
 ```
+
+## 1.4 建立多线程模型，主线程NetThread负责请求接受和结果发送，Handle线程负责业务逻辑处理
+
+[获取源码](https://github.com/Myicefrog/learn-tars/tree/d2576a87922cded7eb5cf9a1b815fa0400ed43c8)
+
+1.3的模型只有一个线程，请求的接收、加工处理、结果的发送都在同一个线程中完成，并不能充分利用io和cpu。所以我们做第一步改进，将请求的接收与结果的发送放在NetThread线程中，将请求的逻辑处理放在Handle线程中，两个线程沟通的桥梁是两个队列。如下图所示：
+
+![多线程处理逻辑图](https://github.com/Myicefrog/tars-img/blob/master/img/1.4/1.4%20%E5%A4%9A%E7%BC%96%E7%A8%8B%E6%A8%A1%E5%9E%8B%E7%BA%BF%E7%A8%8B%E5%A4%84%E7%90%86%E9%80%BB%E8%BE%91.png)
+
+* 主线程NetThread将客户端请求放入接收队列_rbuffer，Handle线程从_rbuffer中读取请求进行处理
+
+* Handle线程将处理完的结果放入发送队列_sbuffer，主线程NetThread从_sbuffer中读取结果返回给客户端
+
+在这一节中，我们增加了TC_Thread类作为线程的封装，以便于扩展多线程；将NetThread和Handle两个类放到TC_EpollServer类中，以便于两个线程间的交互。
+
+
