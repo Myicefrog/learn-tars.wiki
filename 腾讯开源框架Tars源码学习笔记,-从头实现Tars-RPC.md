@@ -126,3 +126,17 @@ NetThread类在可预见的未来方法会越来越多，所以我们慢慢把�
 新增的BindAdapter类接管了原NetThread中的`int bind(string& ip, int& port);`方法，把对IP和PORT的处理放到了TC_Endpoint中。
 
 同时可能也有同学注意到insertRecvQueue和waitForRecvQueue出现在了BindAdapter中，但这节我们还没有使用到，后面会用他们替换NetThread中的insertRecvQueue和waitForRecvQueue
+
+## 1.6 增加Handle数目，完善1接收，n处理模型
+
+[获取源码](https://github.com/Myicefrog/learn-tars/tree/4e61eb40538aed2619bd8aa1c0a4f17ed3b8da5a)
+
+* 执行：./tar-demo
+
+* 打开另一个窗口执行：./client  连续快速输入多个test(回车)
+
+* 可以在tar-demo窗口观察到类似Handle thread id is 139941899609856这样的信息，并且Handle thread id会有变化
+
+1.4节中我们解耦了线程的收发与业务逻辑处理，一个NetThread线程负责收发，一个Handle线程负责业务逻辑处理。现在又有新需求了，我们认为业务处理逻辑比较复杂，希望有多个Handle线程处理来自NetThread的请求。因为有之前的基础，仅仅需要修改main.cpp中的几行代码就能满足上面的需求。模型示意图如下：
+
+![1收发N处理模型](https://github.com/Myicefrog/tars-img/blob/master/img/1.6/1.6-%E5%A4%9A%E7%BC%96%E7%A8%8B%E6%A8%A1%E5%9E%8B%E7%BA%BF%E7%A8%8B%E5%A4%84%E7%90%86%E9%80%BB%E8%BE%91.png)
