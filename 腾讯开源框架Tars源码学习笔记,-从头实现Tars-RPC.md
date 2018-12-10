@@ -125,7 +125,7 @@ NetThread类在可预见的未来方法会越来越多，所以我们慢慢把�
 
 新增的BindAdapter类接管了原NetThread中的`int bind(string& ip, int& port);`方法，把对IP和PORT的处理放到了TC_Endpoint中。
 
-同时可能也有同学注意到insertRecvQueue和waitForRecvQueue出现在了BindAdapter中，但这节我们还没有使用到，后面会用他们替换NetThread中的insertRecvQueue和waitForRecvQueue
+insertRecvQueue和waitForRecvQueue出现在了BindAdapter中，但这节我们还没有使用到，后面会用他们替换NetThread中的insertRecvQueue和waitForRecvQueue
 
 ## 1.6 增加Handle数目，完善1接收，n处理模型
 
@@ -146,4 +146,27 @@ NetThread类在可预见的未来方法会越来越多，所以我们慢慢把�
 [获取源码](https://github.com/Myicefrog/learn-tars/tree/b38eaa6cf88c7f9fc713cdc23c5b86609cb83d00)
 
 在NetThread类中增加Connection类，接管NetThread类中对accept文件操作符的管理。NetThread中所有跟accept文件操作符有关的函数（例如TC_EpollServer::NetThread::accept(int fd)）都需要进行修改
+
+## 1.8 利用Connection，第二步改造，接管NetThread的发送与接收职责
+
+[获取源码](https://github.com/Myicefrog/learn-tars/tree/298187bd2753b1d81c80fb9dc11a3ed05d51b92d)
+
+我们用Connection和BindAdapter中的insertRecvQueue与waitForRecvQueue替换掉了NetThread中的对应方法
+
+Connection的recv与send方法接管了NetThread中的原生read和send方法
+
+梳理下主要逻辑：
+
+1.  TC_EpollServer::NetThread::accept(int fd)方法中，Connection保存了accept文件操作符
+
+2. TC_EpollServer::NetThread::addTcpConnection(TC_EpollServer::NetThread::Connection *cPtr)方法中，建立起唯一编码（uid）与Connection之间的对应关系（_uid_connection[uid] = cPtr）
+
+3. uid通过_epoller.add传递到TC_EpollServer::NetThread::processNet(const epoll_event &ev)
+
+4. 在TC_EpollServer::NetThread::processNet(const epoll_event &ev)中uid住在Connection中，存入vRecvData（最后放入了_rbuffer队列）
+
+5. TC_EpollServer::Handle::handleImp()从_rbuffer拿到recv的uid信息，通过sendResponse放回到NetThread中的_sbuffer中
+
+6. TC_EpollServer::NetThread::processPipe()从_sbuffer拿取uid信息，通过uid获取Connection信息，通过Connection返回结果给客户端
+
 
