@@ -169,4 +169,8 @@ Connection的recv与send方法接管了NetThread中的原生read和send方法
 
 6. TC_EpollServer::NetThread::processPipe()从_sbuffer拿取uid信息，通过uid获取Connection信息，通过Connection返回结果给客户端
 
+## 1.9 NetThread转为线程，N（NetThread）收发，N（Handle）处理模型建立
+
+[获取源码](https://github.com/Myicefrog/learn-tars/tree/a94ad62f97283ba34d19e71abd1a7bbde1dbf808)
+
 
