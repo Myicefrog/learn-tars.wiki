@@ -117,4 +117,12 @@ void TC_ThreadMutex::lock() const
 
 在这一节中，我们增加了TC_Thread类作为线程的封装，以便于扩展多线程；将NetThread和Handle两个类放到TC_EpollServer类中，以便于两个线程间的交互。
 
+## 1.5 继续重构，增加BindAdapter保管ip和port，同时引入标准库智能指针
 
+[获取源码](https://github.com/Myicefrog/learn-tars/tree/4bccd4da6fd4652208c6276f459b6a2cfebf1cc0)
+
+NetThread类在可预见的未来方法会越来越多，所以我们慢慢把一些职责从NetThread中分离出来，作为NetThread的依赖存在。
+
+新增的BindAdapter类接管了原NetThread中的`int bind(string& ip, int& port);`方法，把对IP和PORT的处理放到了TC_Endpoint中。
+
+同时可能也有同学注意到insertRecvQueue和waitForRecvQueue出现在了BindAdapter中，但这节我们还没有使用到，后面会用他们替换NetThread中的insertRecvQueue和waitForRecvQueue
