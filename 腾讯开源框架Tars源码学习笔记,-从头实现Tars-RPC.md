@@ -140,3 +140,10 @@ NetThread类在可预见的未来方法会越来越多，所以我们慢慢把�
 1.4节中我们解耦了线程的收发与业务逻辑处理，一个NetThread线程负责收发，一个Handle线程负责业务逻辑处理。现在又有新需求了，我们认为业务处理逻辑比较复杂，希望有多个Handle线程处理来自NetThread的请求。因为有之前的基础，仅仅需要修改main.cpp中的几行代码就能满足上面的需求。模型示意图如下：
 
 ![1收发N处理模型](https://github.com/Myicefrog/tars-img/blob/master/img/1.6/1.6-%E5%A4%9A%E7%BC%96%E7%A8%8B%E6%A8%A1%E5%9E%8B%E7%BA%BF%E7%A8%8B%E5%A4%84%E7%90%86%E9%80%BB%E8%BE%91.png)
+
+## 1.7 增加Connection，第一步改造，接管accept文件操作符
+
+[获取源码](https://github.com/Myicefrog/learn-tars/tree/b38eaa6cf88c7f9fc713cdc23c5b86609cb83d00)
+
+在NetThread类中增加Connection类，接管NetThread类中对accept文件操作符的管理。NetThread中所有跟accept文件操作符有关的函数（例如TC_EpollServer::NetThread::accept(int fd)）都需要进行修改
+
