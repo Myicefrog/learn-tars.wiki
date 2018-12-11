@@ -233,7 +233,7 @@ Connection的recv与send方法接管了NetThread中的原生read和send方法
 
 ![client同步调用流程示意图](https://github.com/Myicefrog/tars-img/blob/master/img/2.2/tar-client%E5%90%8C%E6%AD%A5%E8%B0%83%E7%94%A8%E6%B5%81%E7%A8%8B.png)
 
-黑色箭头为client发送请求的流程，红色箭头是client接收来自tar-demo的流程
+黑色箭头为client发送请求的流程，红色箭头是client接收来自tar-demo结果的流程
 
 需要注意的地方：
 
