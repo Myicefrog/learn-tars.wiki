@@ -210,3 +210,15 @@ Connection的recv与send方法接管了NetThread中的原生read和send方法
 * 实例化业务逻辑是在ServantHelperManager的create中完成的，是个通用的模板，故而放在了ServantHandle的initialize函数中
 
 # 2 RPC client
+
+## 2.1 client模型建立，与tar-demo建立连接
+
+[获取源码](https://github.com/Myicefrog/learn-tars/tree/87f2c7f7b391c0c54aac3a6b1d75e89564324900)
+
+![tar-client运行流程](https://github.com/Myicefrog/tars-img/blob/master/img/2.1/tar-client%E8%BF%90%E8%A1%8C%E6%B5%81%E7%A8%8B.png)
+
+* 建立ReqMessage，放入ReqInfoQueue中，并通知CommunicatorEpoll
+
+* CommunicatorEpoll的run()得到通知后，根据pFDInfo->iType的类型进行处理
+
+* 本节功能只更新到建立连接，还不能发送接收消息
