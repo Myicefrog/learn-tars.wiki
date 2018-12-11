@@ -224,3 +224,19 @@ Connection的recv与send方法接管了NetThread中的原生read和send方法
 * 本节功能只更新到建立连接，还不能发送接收消息
 
 ## 2.2 完成client的同步调用
+
+[获取源码](https://github.com/Myicefrog/learn-tars/tree/d840e6ffc8d9eb772a01e92ca917011ca5b61434)
+
+今天终于完成了client的同步调用，过程是比较痛苦的，结果是快乐的~~~
+
+函数的调用流程梳理如下：
+
+![client同步调用流程示意图](https://github.com/Myicefrog/tars-img/blob/master/img/2.2/tar-client%E5%90%8C%E6%AD%A5%E8%B0%83%E7%94%A8%E6%B5%81%E7%A8%8B.png)
+
+黑色箭头为client发送请求的流程，红色箭头是client接收来自tar-demo的流程
+
+需要注意的地方：
+
+* ObjectProxy::invoke(ReqMessage * msg)函数中对msg->sReqData进行了序列化操作，把msg->iRequestId也作为请求的一部分发送给了服务端，服务端结果的返回也会带上这个iRequestId
+
+* 在ObjectProxy::finishInvoke(const string& rsp)方法中，_timeoutQueue承担了一个请求和返回的上下文保存功能，通过返回结果中的iRequestId找到请求的msg，把返回结果放入msg->response中
