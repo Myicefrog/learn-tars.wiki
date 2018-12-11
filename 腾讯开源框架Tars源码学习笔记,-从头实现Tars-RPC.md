@@ -190,3 +190,21 @@ Connection的recv与send方法接管了NetThread中的原生read和send方法
 5. 多个Handle线程在监听_rbuffer，有请求进来后会有一个Handle拿到请求并处理
 
 6. Handle处理完后同样按照（getNetThreadOfFd）方法将结果分配给NetThread0、NetThread1、NetThread2、NetThread3
+
+## 1.10 将Handle中的业务处理逻辑具体化为HelloImp
+
+[获取源码](https://github.com/Myicefrog/learn-tars/tree/40062f5ada26cf796b55de6753dd8cd4bc75e557)
+
+当前模型的业务处理在Handle类中，处理逻辑也是极为简单，将请求字符串复制到结果字符串，实现的是类似"echo"的功能。
+
+本着“对修改关闭，对扩展开放”的原则，我们应该考虑将具体的处理逻辑抽象出来，即Handle中处理代码应该是不变的，具体逻辑代码单独实现，并可以添加到Handle中进行处理。
+
+![HelloImp使用机制说明](https://github.com/Myicefrog/tars-img/blob/master/img/1.10/HelloImp%E6%8F%92%E4%BB%B6%E6%9C%BA%E5%88%B6.png)
+
+*  ServantHelperManager作为单例存在，可全局使用
+
+* 外界编写新的业务逻辑，只需要像HelloImp一样继承Servant，实现doRequest
+
+* 注册新的业务逻辑，只需要ServantHelperManager的setAdapterServant和addServant两步
+
+* 实例化业务逻辑是在ServantHelperManager的create中完成的，是个通用的模板，故而放在了ServantHandle的initialize函数中
