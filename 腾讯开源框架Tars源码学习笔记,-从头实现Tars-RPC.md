@@ -173,4 +173,20 @@ Connection的recv与send方法接管了NetThread中的原生read和send方法
 
 [获取源码](https://github.com/Myicefrog/learn-tars/tree/a94ad62f97283ba34d19e71abd1a7bbde1dbf808)
 
+前面小节里，建立了1收发（NetThread），多（N）处理（Handle）的模型，这里再进一步，收发也改为多线程，Connection按照一定规则（getNetThreadOfFd）分到不同NetThread上完成接收，同时send也按照一定规则（getNetThreadOfFd）分配到不同NetThread上完成发送。这样就由原来的1：N变成了N：N模型，如下图所示：
 
+![N：N收发处理模型](https://github.com/Myicefrog/tars-img/blob/master/img/1.9/19-N%EF%BC%88NetThread%EF%BC%89%E6%94%B6%E5%8F%91%EF%BC%8CN%EF%BC%88Handle%EF%BC%89%E5%A4%84%E7%90%86%E6%A8%A1%E5%9E%8B%E5%BB%BA%E7%AB%8B.png)
+
+上图箭头编号表示处理顺序：
+
+1. NetThread线程启动了4个，NetThread0作为唯一的监听线程存在， 监听request请求
+
+2. 当有请求进来时候，NetThread0线程将accept操作符封装为Connection
+
+3. NetThread0线程按照（getNetThreadOfFd）方法将Connection分配给NetThread0、NetThread1、NetThread2、NetThread3
+
+4. 不同线程读取完请求后放入到同一个接收队列_rbuffer
+
+5. 多个Handle线程在监听_rbuffer，有请求进来后会有一个Handle拿到请求并处理
+
+6. Handle处理完后同样按照（getNetThreadOfFd）方法将结果分配给NetThread0、NetThread1、NetThread2、NetThread3
