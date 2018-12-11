@@ -222,3 +222,5 @@ Connection的recv与send方法接管了NetThread中的原生read和send方法
 * CommunicatorEpoll的run()得到通知后，根据pFDInfo->iType的类型进行处理
 
 * 本节功能只更新到建立连接，还不能发送接收消息
+
+## 2.2 完成client的同步调用
