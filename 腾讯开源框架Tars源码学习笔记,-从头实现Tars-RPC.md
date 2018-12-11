@@ -5,7 +5,7 @@
 
 * GCC版本：gcc version 7.3.0 (Ubuntu 7.3.0-27ubuntu1~18.04) 
 
-# 1 RPC
+# 1 RPC server
 ## 1.1 	建立简单的epoll模型，完成与client端的收发测试
 
 [获取源码](https://github.com/Myicefrog/learn-tars/tree/10d0f7a7c586840a22ed0d87fe7227f0ab3816f7)
@@ -208,3 +208,5 @@ Connection的recv与send方法接管了NetThread中的原生read和send方法
 * 注册新的业务逻辑，只需要ServantHelperManager的setAdapterServant和addServant两步
 
 * 实例化业务逻辑是在ServantHelperManager的create中完成的，是个通用的模板，故而放在了ServantHandle的initialize函数中
+
+# 2 RPC client
