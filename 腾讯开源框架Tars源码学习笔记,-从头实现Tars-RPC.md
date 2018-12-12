@@ -9,7 +9,9 @@
 
 怎样看这份笔记？
 
-[代码提交记录](https://github.com/Myicefrog/learn-tars/commits/master)可以很好的追踪代码变化。并且下面笔记中1.1、 1.2的内容与代码提交记录中的1.1、1.2是完全匹配的，可以对照理解
+* [代码提交记录](https://github.com/Myicefrog/learn-tars/commits/master)可以很好的追踪代码变化。并且下面笔记中1.1、 1.2的内容与代码提交记录中的1.1、1.2是完全匹配的，可以对照理解
+
+友情提示：
 
 > 这只是实验性质的代码，因为更多关注主体逻辑，很多细节可能忽略掉了，包括内存管理，回头会一点点再补上
 
@@ -21,6 +23,8 @@
 [获取源码](https://github.com/Myicefrog/learn-tars/tree/10d0f7a7c586840a22ed0d87fe7227f0ab3816f7)
 
 编译源码：直接执行./run.sh，会生成tar-demo与client
+
+执行代码：（1）执行./tar-demo （2）另外一个窗口执行./client， 输入测试数据 （3）查看两个窗口的结果
 
 运行tar-demo：
 
