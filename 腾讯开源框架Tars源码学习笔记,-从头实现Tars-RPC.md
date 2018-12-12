@@ -229,6 +229,8 @@ Connection的recv与send方法接管了NetThread中的原生read和send方法
 
 [获取源码](https://github.com/Myicefrog/learn-tars/tree/87f2c7f7b391c0c54aac3a6b1d75e89564324900)
 
+从这一节开始，跟随我们多年的小兄弟client要退休了，取而代之的是同步调用客户端：tar-client，rpc的client端性能至关重要，直接影响到外界系统的调用表现。
+
 ![tar-client运行流程](https://github.com/Myicefrog/tars-img/blob/master/img/2.1/tar-client%E8%BF%90%E8%A1%8C%E6%B5%81%E7%A8%8B.png)
 
 * 建立ReqMessage，放入ReqInfoQueue中，并通知CommunicatorEpoll
@@ -237,11 +239,15 @@ Connection的recv与send方法接管了NetThread中的原生read和send方法
 
 * 本节功能只更新到建立连接，还不能发送接收消息
 
+> 关于执行./tar-client出现“doConnect errno is 115”提示的解释：
+
+> 115：当链接设置为非阻塞时，目标没有及时应答，返回此错误，socket可以继续使用
+
 ## 2.2 完成client的同步调用
 
 [获取源码](https://github.com/Myicefrog/learn-tars/tree/d840e6ffc8d9eb772a01e92ca917011ca5b61434)
 
-今天终于完成了client的同步调用，过程是比较痛苦的，结果是快乐的~~~
+今天终于完成了tar-client的同步调用，过程是比较痛苦的，结果是快乐的~~~
 
 函数的调用流程梳理如下：
 
