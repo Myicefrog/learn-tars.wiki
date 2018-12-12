@@ -269,4 +269,10 @@ Connection的recv与send方法接管了NetThread中的原生read和send方法
 
 执行./run.sh 会生成tar-client-async
 
-异步调用的实质就是返回结果在另外线程处理
+异步调用的实质就是返回结果在另外线程处理，与同步调用相比，异步调用就是将返回结果放到了一个单独队列，AsyncProcThread线程从这个队列中拿取结果调用回调函数，如下图所示：
+
+![异步调用说明](https://github.com/Myicefrog/tars-img/blob/master/img/2.3/tar-client%E5%BC%82%E6%AD%A5%E8%B0%83%E7%94%A8%E6%B5%81%E7%A8%8B.png)
+
+* 虚线框是相比同步调用增加的异步流程
+
+* 蓝色的虚线框是为了异步处理结果新启动的线程，等待在队列上，一旦有新的结果进入队列，就取出调用回调函数进行处理
