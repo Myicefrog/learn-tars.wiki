@@ -32,12 +32,14 @@ TC_EpollServer::BindAdapter::waitForRecvQueue与void ServantHandle::handle这两
 
 * 整个协程调度的核心是主协程中的_coroSched->tars_run();
 
+* 紫色箭头是主协程切换到1号、2号从协程，红色箭头是1号、2号从协程切换回主协程
+
 1. 主协程通过createCoroutine方法把一号从协程放入_avail链表中，接着进入while循环，tars_run里的_avail里这时只有1号从协程，因此从主协程切换到1号从协程
 
 2. 1号从协程里又通过createCoroutine把2号从协程放入_avail链表中，最后通过_coroSched->yield方法切换回主协程
 
 3. 主协程里_avail里有了2号从协程，所以从主协程切换到2号从协程运行，2号从协程运行完成后，回归到_free链表中，然后切换回主协程
 
-4. 主协程的_avail这时依然只有1号从协程，从主协程切换到1号从协程，然后回到上面第二步
+4. 主协程的_avail这时依然只有1号从协程，从主协程切换到1号从协程，然后回到上面第2步
 
 
