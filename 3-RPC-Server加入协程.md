@@ -24,4 +24,20 @@ TC_EpollServer::BindAdapter::waitForRecvQueue与void ServantHandle::handle这两
 
 ## 2. 协程调度器CoroutineScheduler
 
+![协程调度器](https://github.com/Myicefrog/tars-img/blob/master/img/3/ServantHandle%E5%8D%8F%E7%A8%8B%E8%B0%83%E5%BA%A6%E5%99%A8.png)
+
+* 了解协程流程的关键的是理解主协程和从协程的切换机制
+
+* 我们把ServantHandle::run中的流程称为主协程，由主协程调用createCoroutine方法得到的为从协程。ServantHandle中有两个从协程，1号从协程为ServantHandle::handleRequest函数处理流程；2号从协程为ServantHandle::handleRecvData函数处理流程
+
+* 整个协程调度的核心是主协程中的_coroSched->tars_run();
+
+1. 主协程通过createCoroutine方法把一号从协程放入_avail链表中，接着进入while循环，tars_run里的_avail里这时只有1号从协程，因此从主协程切换到1号从协程
+
+2. 1号从协程里又通过createCoroutine把2号从协程放入_avail链表中，最后通过_coroSched->yield方法切换回主协程
+
+3. 主协程里_avail里有了2号从协程，所以从主协程切换到2号从协程运行，2号从协程运行完成后，回归到_free链表中，然后切换回主协程
+
+4. 主协程的_avail这时依然只有1号从协程，从主协程切换到1号从协程，然后回到上面第二步
+
 
