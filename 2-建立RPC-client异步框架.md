@@ -10,6 +10,8 @@
 
 ![tar-client运行流程](https://github.com/Myicefrog/tars-img/blob/master/img/2.1/tar-client%E8%BF%90%E8%A1%8C%E6%B5%81%E7%A8%8B.png)
 
+* 程序入口在tar_client.cpp
+
 * 建立ReqMessage，放入ReqInfoQueue中，并通知CommunicatorEpoll
 
 * CommunicatorEpoll的run()得到通知后，根据pFDInfo->iType的类型进行处理
