@@ -26,6 +26,10 @@
 
 [3 RPC Server加入协程](https://github.com/Myicefrog/learn-tars/wiki/3-RPC-Server%E5%8A%A0%E5%85%A5%E5%8D%8F%E7%A8%8B)
 
+[4 进一步完善RPC Client（同步）](https://github.com/Myicefrog/learn-tars/wiki/4-%E8%BF%9B%E4%B8%80%E6%AD%A5%E5%AE%8C%E5%96%84RPC-Client)
+
+[5 进一步完善RPC Client（异步）](https://github.com/Myicefrog/learn-tars/wiki/5-%E8%BF%9B%E4%B8%80%E6%AD%A5%E5%AE%8C%E5%96%84RPC-Client%EF%BC%88%E5%BC%82%E6%AD%A5%EF%BC%89)
+
 
 作者：路小饭 
 
