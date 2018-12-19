@@ -28,7 +28,9 @@
 
 3. 第7步中ServantProxy将ppObjectProxy数组指针赋值给了自己的私有成员变量_objectProxy，完成了对ObjectProxy的包装
 
-4. 第8步的理解至关重要，
+4. 第8步是转折点，HelloProxy是ServantProxy的子类，这一步中将第7步中的ServantProxy* sp赋值给了HelloProxy* prx，即父类指针赋值给了子类指针，这时候HelloProxy* prx里就继承了ServantProxy* sp中的所有内容，包括ppObjectProxy数组（ppObjectProxy数组在ServantProxy类中名字变为了_objectProxy）
+
+5. 第12步ServantProxy::selectNetThreadInfo函数中采取类似轮询方式（pSptd->_netSeq++）获取_objectProxy数组中的具体ObjectProxy。每个ObjectProxy都会指向一个具体的CommunicatorEpoll线程，所以ObjectProxy就承担了通知其对应的CommunicatorEpoll线程接收请求的职责
 
 
 
