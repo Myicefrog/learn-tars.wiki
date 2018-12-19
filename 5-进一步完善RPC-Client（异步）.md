@@ -12,7 +12,7 @@
 
 * ServantProxy中增加tars_invoke_async方法
 
-* 修改tar-demo部分代码，配置client的函数调用。主要涉及HelloImp.h Hello.h Servant.h及其对应的cpp
+* 修改tar-demo部分代码，对应client的函数调用。主要涉及HelloImp.h Hello.h Servant.h及其对应的cpp
 
 ## 2 调用逻辑说明
 
