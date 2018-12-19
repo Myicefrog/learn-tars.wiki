@@ -18,8 +18,17 @@
 
 > 核心理解点是Communicator类通过stringToProxy方法，将实例化好的ServantProxy指针（父类指针）赋值给了HelloProxy指针（子类指针），HelloProxy指针负责请求的格式化和调度。这句话有点不好理解，事实上这部分代码对于初次阅读者可能都不太友好，不过没关系，我们可以从下面的模型示意图中理解上面这样玩法的用意。
 
+## 2 逻辑流程说明
 
+![逻辑流程说明](https://github.com/Myicefrog/tars-img/blob/master/img/4/%E8%BF%9B%E4%B8%80%E6%AD%A5%E5%AE%8C%E5%96%84RPC-Client(%E5%90%8C%E6%AD%A5)%E9%80%BB%E8%BE%91%E5%9B%BE.png)
 
+1. 第4步创建了多个CommunicatorEpoll线程
+
+2. 第6步创建了名为ppObjectProxy的ObjectProxy数组，注意ObjectProxy数组里的每一个ObjectProxy都是由具体的CommunicatorEpoll线程生成的
+
+3. 第7步中ServantProxy将ppObjectProxy数组指针赋值给了自己的私有成员变量_objectProxy，完成了对ObjectProxy的包装
+
+4. 第8步的理解至关重要，
 
 
 
