@@ -16,7 +16,25 @@
 
 ## 2 框架的变与不变
 
-其实到本章为止，我们自己代码长的样子与官方example里已经有八九分相像了。服务端有了HelloServer.h HelloServer.cpp HelloImp.cpp  HelloImp.h Hello.h，可以对照QuickStartDemo/HelloServer下的对应文件。客户端有了tar_client_improve.cpp，对照QuickStartDemo/HelloServer/Client的main.cpp；tar_client_async_improve.cpp，对照QuickStartDemo/HelloServer/AsyncClient的main.cpp。
+其实到本章为止，我们自己代码长的样子与官方example里已经有八九分相像了。服务端有了：
+
+* HelloServer.h HelloServer.cpp 
+
+* HelloImp.cpp  HelloImp.h 
+
+*Hello.h 
+
+可以对照QuickStartDemo/HelloServer下的对应文件。
+
+客户端有了：
+
+* tar_client_improve.cpp
+
+对照QuickStartDemo/HelloServer/Client的main.cpp
+
+* tar_client_async_improve.cpp
+
+对照QuickStartDemo/HelloServer/AsyncClient的main.cpp。
 
 回头重新审视下，我们发现如果仅仅是实现业务逻辑，需要修改的就是上面列出的文件。其余文件都是框架本身需要的。那么框架是怎么做到变与不变的分离呢？在想这个问题时候，可以重温下1.10节的内容。我们这里再重新梳理一下。
 
