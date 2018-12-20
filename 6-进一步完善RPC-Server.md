@@ -4,7 +4,7 @@
 
 本章的目的是让main.cpp向examples/QuickStartDemo/HelloServer/HelloServer.cpp看齐，通过增加Application类和对相应细节调整，完成对之前代码的封装
 
-## 改动点说明
+## 1 改动点说明
 
 1. 增加Application类，封装对TC_EpollServer的操作
 
