@@ -22,7 +22,7 @@
 
 * HelloImp.cpp  HelloImp.h 
 
-*Hello.h 
+* Hello.h 
 
 可以对照QuickStartDemo/HelloServer下的对应文件。
 
