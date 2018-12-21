@@ -38,4 +38,12 @@
 
 回头重新审视下，我们发现如果仅仅是实现业务逻辑，需要修改的就是上面列出的文件。其余文件都是框架本身需要的。那么框架是怎么做到变与不变的分离呢？在想这个问题时候，可以重温下1.10节的内容。我们这里再重新梳理一下。
 
-在框架的可变的部分，继承于Application的HelloServer通过initialize方法提供了一个可供任意业务逻辑（例如HelloImp）插入的接口，这个接口外表是addServant<HelloImp>，实际上是将HelloImp放到了单例类ServantHelperManager的成员变量中
+![变与不变](https://github.com/Myicefrog/tars-img/blob/master/img/6/6-%E5%8F%98%E4%B8%8E%E4%B8%8D%E5%8F%98.png)
+
+* 在可变的部分，继承于Application的HelloServer通过initialize方法提供了一个可供任意业务逻辑（例如HelloImp）插入的接口，这个接口外表是addServant<HelloImp>，实际上是将HelloImp放到了单例类ServantHelperManager的成员变量中
+
+* 在不变的框架逻辑中，ServantHandle线程通过initialize方法从ServantHelperManager获得了HelloImp并进行了实例化（这里用到了多态，使用的是Servant的指针），然后通过handle方法调用了Servant::onDispatch
+
+* Servant::onDispatch的具体实现是在Hello中
+
+* 总结下，Tars实现业务逻辑与框架本身的可插拔设计，是借用了ServantHelperManager这个全局的单例，另外就是利用多态实现运行时调用具体方法
