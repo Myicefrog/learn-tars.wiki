@@ -1,1 +1,20 @@
-tar-demo-improve更名为HelloServer
+# 7 Framework篇：NodeServer
+
+[获取源码](https://github.com/Myicefrog/learn-tars/tree/7fe598eea763f9be84fd57f94b37301d373c973c)
+
+执行./run.sh，编译出两个server。HelloServer（原tar-demo-improve）和NodeServer
+
+上面代码实现了最基本的heartbeat功能，即HelloServer定时向NodeServer发送心跳消息
+
+实现发送心跳消息原理很简单：HelloServer中有一个client定时发异步请求到NodeServer，因此代码修改步骤如下：
+
+* 定义NodeF.h，实现ServerFProxy和ServerF，前者是HelloServer的client需要用到，后者是NodeServer的ServerImp需要用到
+
+* 实现Application::initializeClient()，完成_communicator初始化，增加TarsNodeFHelper，完成具体调用功能
+
+* 增加AdminServant，其Adapter名称为AdminAdapter，这是因为TarsNodeFHelper中adapter名字必须为“AdminAdapter”才会去发起远程过程调用
+
+* 增加ServerImp，完成NodeServer建造
+
+先启动NodeServer，再启动HelloServer，过一会儿就会在NodeServer看到来自HelloServer的心跳请求。
+
