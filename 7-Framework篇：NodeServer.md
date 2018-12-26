@@ -20,3 +20,14 @@
 
 ## 7.1 通过NodeServer启动HelloServer
 
+[获取源码](https://github.com/Myicefrog/learn-tars/tree/866c4b9953eb3fb5dc68f29386fd101d1fc4f0b6)
+
+改动点：
+
+* 定义新接口Node.h， NodeImp通过继承其中的Node类，实现了startServer方法
+
+* 新增NodeServer-start.sh和NodeServer-execute.sh，startServer方法通过执行NodeServer-start.sh脚本启动HelloServer
+
+* 改动Application类，使其可以包含两个Imp（ServerImp和NodeImp），这块比较挫，后面再改进
+
+* 修改ServantHandle::handleRequest方法，修复小bug，协程模式在客户端主动关闭时候，不要再继续调用handleRecvData方法
