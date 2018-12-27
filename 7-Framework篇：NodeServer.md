@@ -53,3 +53,15 @@
 * 红色箭头是第一个功能，HelloServer定时向NodeServer发送心跳
 
 * 紫色箭头是第二个功能，可以通过向NodeServer发送startServer命令来启动HelloServer,实质是通过执行脚本来启动HelloServer
+
+## 7.2 使用Makefile重新组织源代码
+
+[获取源码](https://github.com/Myicefrog/learn-tars/tree/8212df3af2cd6df537957446cc194aec6a072e86)
+
+这两天已经忍受不了编译的速度了，需要生成的目标文件越来越多，时间也越来越长，就想着用Makefile把文件管理起来。为了便于理解，Makefile里没有使用多少“高级”语法，同时为了跟官方代码组织结构看齐，这次索性把目录结构一并调整了，使其看起来比较接近https://github.com/TarsCloud/TarsCpp中的结构了。
+
+关于Makefile的简单说明：
+
+* 下载源码后，直接make，默认编译出所有的目标文件。如果只想编译一个目标文件，使用make "目标文件"（make HelloServer）即可。如果操作系统还没有安装make，要先安装
+
+* 如果要新增自己的目标文件，需要几个步骤：（1）设置源文件路径*_SRC，头文件路径*_INC，object文件*_OBJ （2）在“Build Target”中设置需要编译出的目标文件名称和依赖的object文件 （3）在“Build Object”中设置*_OBJ的编译条件。基本上按照已有的模板修改即可。
