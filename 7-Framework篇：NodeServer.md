@@ -58,7 +58,7 @@
 
 [获取源码](https://github.com/Myicefrog/learn-tars/tree/8212df3af2cd6df537957446cc194aec6a072e86)
 
-这两天已经忍受不了编译的速度了，需要生成的目标文件越来越多，时间也越来越长，就想着用Makefile把文件管理起来。为了便于理解，Makefile里没有使用多少“高级”语法，同时为了跟官方代码组织结构看齐，这次索性把目录结构一并调整了，使其看起来比较接近https://github.com/TarsCloud/TarsCpp中的结构了。
+这两天已经忍受不了编译的速度了，需要生成的目标文件越来越多，时间也越来越长，就想着用Makefile把文件管理起来。为了便于理解，Makefile里没有使用多少“高级”语法，同时为了跟官方代码组织结构看齐，这次索性把目录结构一并调整了，使其看起来比较接近https://github.com/TarsCloud/TarsCpp 中的结构了。
 
 关于Makefile的简单说明：
 
