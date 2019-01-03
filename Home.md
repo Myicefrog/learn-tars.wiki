@@ -14,4 +14,6 @@
 
 [7 Framework篇：NodeServer](https://github.com/Myicefrog/learn-tars/wiki/7-Framework%E7%AF%87%EF%BC%9ANodeServer)
 
+[8 Framework篇：AdminRegistryServer](https://github.com/Myicefrog/learn-tars/wiki/8-Framework%E7%AF%87%EF%BC%9AAdminRegistryServer)
+
 未完=====
