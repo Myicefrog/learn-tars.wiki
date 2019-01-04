@@ -197,13 +197,62 @@ Tars协议也跳不出这个基本规则，它的数据是由两部分组成：
 
 > | HEAD | BUF |
 
-HEAD为头部信息（包含了数据位置和数据类型），BUF为实际数据。注意BUF里可以继续嵌套| HEAD | BUF |这样的类型，以满足复杂数据结构的需要
+* HEAD为头部信息（包含了数据位置和数据类型），BUF为实际数据。注意BUF里可以继续嵌套| HEAD | BUF |这样的类型，以满足复杂数据结构的需要
 
-像char、short、int之类的简单类型时，只需要：| HEAD | BUF |
+* 像char、short、int之类的简单类型时，只需要：| HEAD | BUF |
 
-当数据类型为vector时，就变为了| HEAD1 | HEAD2 | BUF |。例如vector<char>，HEAD1 存储vector类型，HEAD2 存储char类型
+* 当数据类型为vector< char >时，就变为了| HEAD1 | HEAD2 | BUF |。这时候HEAD1 存储vector类型，HEAD2 存储char类型
 
 我们再具体看下HEAD中包括的内容：
+
+> | TAG1(4 bits) | TAG2(1 byte或者8 bits) | TYPE(4 bits) |
+
+* TYPE表示类型，用4个二进制位表示，取值范围是0~15，用来标识数据类型。下面的代码标明了具体数据类型的TYPE值
+
+```
+//位置：/cpp/servant/tup/Tars.h 60行
+//数据头类型
+#define TarsHeadeChar  0
+#define TarsHeadeShort 1
+#define TarsHeadeInt32 2
+#define TarsHeadeInt64 3
+#define TarsHeadeFloat 4
+#define TarsHeadeDouble 5
+#define TarsHeadeString1 6
+#define TarsHeadeString4 7
+#define TarsHeadeMap 8
+#define TarsHeadeList 9
+#define TarsHeadeStructBegin 10
+#define TarsHeadeStructEnd 11
+#define TarsHeadeZeroTag 12
+#define TarsHeadeSimpleList 13
+```
+
+* TAG由TAG1和TAG2一起组成，标识数据的位置。当TAG值不超过14时候，只需要TAG1，当TAG值超过14时候，TAG1为240，TAG2标识TAG的值。下面的代码标明了这个逻辑
+
+```
+//位置：/cpp/servant/tup/Tars.h 96行
+#define TarsWriteToHead(os, type, tag) \
+do { \
+    if (tars_likely((tag) < 15)) \
+    { \
+        //只有TAG1
+        TarsWriteUInt8TTypeBuf( os, (type) + ((tag)<<4) , (os)._len); \
+    } \
+    else \
+    { \
+        //TAG1
+        TarsWriteUInt8TTypeBuf( os, (type) + (240) , (os)._len); \
+        //TAG2
+        TarsWriteUInt8TTypeBuf( os, (tag),  (os)._len);\
+    } \
+} while(0)
+```
+
+* 具体看个TAG小于14的例子：TAG为1，TYPE为TarsHeadeInt32(2)，用二进制表示的话，TAG为0001，TYPE为0010，HEAD组成方式是将TAG二进制和TYPE二进制拼接起来，即：
+
+>  00010010，前4位为TAG，后4位为TYPE，换算为10进制是18。在代码中的拼接方式是这样表示的："(type) + ((tag)<<4)"，即：HEAD = 2 + (1<<4) = 2 + 16 = 18
+
 
 
 
