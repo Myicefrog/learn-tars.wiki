@@ -9,7 +9,7 @@
 
 Tars服务模型图如下：
 
-![服务模型](https://github.com/Myicefrog/tars-img/blob/master/img/9/%E6%9C%8D%E5%8A%A1%E6%A8%A1%E5%9E%8B.png)
+![服务模型](https://upload-images.jianshu.io/upload_images/10173241-bea1adcd42bc660a.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 服务端：
 
@@ -185,11 +185,28 @@ int TcpTransceiver::doResponse(list<ResponsePacket>& done)
 
 ## 9.2.4 <a id="main-chapter-9.2.4"> 机理分析
 
-把结构化数据序列化，用大白话解释就是想办法把不同类型的数据放在一个字符串里。反序列化就是还能从这个字符串里把类型和数据正确解析出来。所以数据类型和数据内容是基本的两个元素。
+把结构化数据序列化，用大白话解释就是想办法把不同类型的数据按照顺序放在一个字符串里。反序列化就是还能从这个字符串里把类型和数据正确解析出来。一般来说，要达成正确的效果，有三个因素是必须考虑的：
 
-Tars协议也跳不出这个基本规则，它的数据也是由两部分组成：
+* 标记数据的位置。例如是位于字符串头部还是字符串末尾，或者中间某个部分
+
+* 标记数据的类型，例如int char float vector等
+
+* 标记数据内容
+
+Tars协议也跳不出这个基本规则，它的数据是由两部分组成：
 
 > | HEAD | BUF |
 
-HEAD
+HEAD为头部信息（包含了数据位置和数据类型），BUF为实际数据。注意BUF里可以继续嵌套| HEAD | BUF |这样的类型，以满足复杂数据结构的需要
+
+像char、short、int之类的简单类型时，只需要：| HEAD | BUF |
+
+当数据类型为vector时，就变为了| HEAD1 | HEAD2 | BUF |。例如vector<char>，HEAD1 存储vector类型，HEAD2 存储char类型
+
+我们再具体看下HEAD中包括的内容：
+
+
+
+
+
 
