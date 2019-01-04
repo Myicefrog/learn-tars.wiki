@@ -4,6 +4,8 @@
 >     * [9.2.1 是什么](#main-chapter-9.2.1)
 >     * [9.2.2 怎么用](#main-chapter-9.2.2)
 >     * [9.2.3 一个独立的可编译调试的demo](#main-chapter-9.2.3)
+>     * [9.2.4 协议分析-HEAD](#main-chapter-9.2.4)
+>     * [9.2.5 协议分析-BUF](#main-chapter-9.2.5)
 
 # 9.1 <a id="main-chapter-9.1"></a>Tars RPC服务模型概览
 
@@ -183,7 +185,7 @@ int TcpTransceiver::doResponse(list<ResponsePacket>& done)
 
 这个demo就是从9.2.2节中的内容直接抽取出来形成的，可以很方便的进行跟踪调试。
 
-## 9.2.4 <a id="main-chapter-9.2.4"> 机理分析
+## 9.2.4 <a id="main-chapter-9.2.4"> 协议分析-HEAD
 
 把结构化数据序列化，用大白话解释就是想办法把不同类型的数据按照顺序放在一个字符串里。反序列化就是还能从这个字符串里把类型和数据正确解析出来。一般来说，要达成正确的效果，有三个因素是必须考虑的：
 
@@ -263,7 +265,15 @@ do { \
 
 > 前八位中，1111代表TAG1的值240（即11110000）,0010代表TYPE的值2（即0010）。后八位为TAG2的值200（即11001000）
 
+## 9.2.5 <a id="main-chapter-9.2.5"> 协议分析-BUF
 
+> | HEAD | BUF |
 
+BUF的内容和所占据的字节数根据不同的TYPE而有所不同
+
+（1）基本类型（Char、UInt8、Short、UInt16、Int32、UInt32、Int64、Float、Double）
+
+* 
+ 
 
 
