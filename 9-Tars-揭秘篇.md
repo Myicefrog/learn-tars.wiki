@@ -271,9 +271,95 @@ do { \
 
 BUF的内容和所占据的字节数根据不同的TYPE而有所不同
 
-（1）基本类型（Char、UInt8、Short、UInt16、Int32、UInt32、Int64、Float、Double）
+（1）基本类型（Short、UInt16、Int32、UInt32、Int64、Float、Double等）
 
-* 
+* 以Short为例：当值在-128和127之间，借用Char来保存BUF，即BUF仅占用sizeof（Char）（一般为1byte）。当值不在上述区间，BUF占用sizeof（Short）（一般为2byte）。具体代码如下：
+
+```
+//位置：cpp/servant/tup/Tars.h 1718行
+        void write(Short n, uint8_t tag)
+        {
+            //if(n >= CHAR_MIN && n <= CHAR_MAX){
+            if (n >= (-128) && n <= 127)
+            {
+                write((Char) n, tag);
+            }
+            else
+            {
+                /*
+                DataHead h(DataHead::eShort, tag);
+                h.writeTo(*this);
+                n = htons(n);
+                this->writeBuf(&n, sizeof(n));
+                */
+                //定义HEAD
+                TarsWriteToHead(*this, TarsHeadeShort, tag);
+                n = htons(n);
+                //定义BUF
+                TarsWriteShortTypeBuf(*this, n, (*this)._len); 
+            }
+        }
+```
+
+具体BUF占用大小在TarsWriteShortTypeBuf中
+
+```
+//位置：cpp/servant/tup/Tars.h 165行
+#define TarsWriteShortTypeBuf(os, val, osLen) \
+do { \
+    TarsReserveBuf(os, (osLen)+sizeof(Short)); \
+    (*(Short *)((os)._buf + (osLen))) = (val); \
+    (osLen) += sizeof(Short); \
+} while(0)
+```
  
+其他基本类型都可以在Tars.h找到对应代码，可自行参照
 
+（2）数字0
 
+* 数字0比较特殊，HEAD拼好后，不需要BUF。参见下面代码。
+
+```
+//位置：cpp/servant/tup/Tars.h 1690行
+        void write(Char n, uint8_t tag)
+        {
+            /*
+            DataHead h(DataHead::eChar, tag);
+            if(n == 0){
+                h.setType(DataHead::eZeroTag);
+                h.writeTo(*this);
+            }else{
+                h.writeTo(*this);
+                this->writeBuf(&n, sizeof(n));
+            }
+            */
+            if (tars_unlikely(n == 0))
+            {
+                //当n为0时候，仅需要在HEAD中保存TarsHeadeZeroTag类型即可，不需要根BUF
+                TarsWriteToHead(*this, TarsHeadeZeroTag, tag);
+            }
+            else
+            {
+                //写HEAD
+                TarsWriteToHead(*this, TarsHeadeChar, tag);
+                //写BUF
+                TarsWriteCharTypeBuf(*this, n, (*this)._len);  
+            }
+        }
+```
+
+（3）字符串，参见Tars.h中函数：
+
+> void write(const std::string& s, uint8_t tag)  1801行
+
+（4）map，参见Tars.h中函数：
+
+> void write(const std::map<K, V, Cmp, Alloc>& m, uint8_t tag) 1837行
+
+（5）vector，参见Tars.h中函数：
+
+> void write(const std::vector<T, Alloc>& v, uint8_t tag) 1853行
+
+> void write(const std::vector<Char, Alloc>& v, uint8_t tag) 1877行
+
+（6）其他类型
