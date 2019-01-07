@@ -7,6 +7,7 @@
 >     * [9.2.4 协议序列化分析-HEAD](#main-chapter-9.2.4)
 >     * [9.2.5 协议序列化分析-BUF](#main-chapter-9.2.5)
 >     * [9.2.6 协议序列化实例](#main-chapter-9.2.6)
+>     * [9.2.7 协议反序列化分析](#main-chapter-9.2.7)
 
 # 9.1 <a id="main-chapter-9.1"></a>Tars RPC服务模型概览
 
@@ -507,4 +508,65 @@ response.writeTo方法是在RequestF.h中实现的，继续看代码：
 
 ![Tars协议序列化-真实数据](https://github.com/Myicefrog/tars-img/blob/master/img/9.2.6/Tars%E5%8D%8F%E8%AE%AE%E5%BA%8F%E5%88%97%E5%8C%96%E7%A4%BA%E4%BE%8B-%E7%9C%9F%E5%AE%9E%E6%95%B0%E6%8D%AE.jpg)
 
-在调试demo时候，打印出来的数据默认是字符的，所以可以看到iVersion第一个打印出来的字符是^P（即整数16）
+在调试9.2.3节demo时候，打印出来的数据默认是字符的，所以可以看到iVersion第一个打印出来的字符是^P（即整数16）
+
+## 9.2.7 <a id="main-chapter-9.2.7"> 协议反序列化分析
+
+理解了协议的序列化，反序列化就比较简单了，假设已经知道iVersion的反序列化数据为^P^A，其中
+
+
+再复习下代码中是如何反序列化的：（以9.2.3节中的代码为例）
+
+```
+//learn-tars/tup/main.cpp
+ 56 //反序列化
+ 57 
+ 58     list<ResponsePacket> done;
+ 59 
+ 60     ProxyProtocol   _proxyProtocol;
+ 61 
+ 62     _proxyProtocol.responseFunc = ProxyProtocol::tarsResponse;
+ 63 
+ 64     const char* data = s.c_str();
+ 65 
+ 66     size_t len = s.size();
+ 67 
+        //反序列化方法，反序列化完的数据放入done中
+ 68     size_t pos = _proxyProtocol.responseFunc(data, len, done);
+```
+
+* 这里的responseExFunc来自ProxyProtocol::tarsResponse，其中最主要的逻辑是
+
+```
+//learn-tars/tup/AppProtocal.h
+451                 ResponsePacket rsp;
+452                 rsp.readFrom(is);
+```
+
+*  rsp.readFrom(is)中readFrom的实现代码如下：
+
+```
+//learn-tars/tup/RequestF.h
+166         template<typename ReaderT>
+167         void readFrom(tars::TarsInputStream<ReaderT>& _is)
+168         {
+169             resetDefautlt();
+170             _is.read(iVersion, 1, true);
+171             _is.read(cPacketType, 2, true);
+172             _is.read(iRequestId, 3, true);
+173             _is.read(iMessageType, 4, true);
+174             _is.read(iRet, 5, true);
+175             _is.read(sBuffer, 6, true);
+176             _is.read(status, 7, true);
+177             _is.read(sResultDesc, 8, false);
+178             _is.read(context, 9, false);
+179         }
+```
+
+以iVersion为例，简单描述下反序列化过程，注意反序列化也是严格依赖TAG值的，例如上面代码中iVersion为1，cPacketType为2等等
+
+* 9.2.3节proto-demo打印出的序列化数据如下：
+
+^P^A,0^AL\m^@^@^GI am okx^@^A^F^Dtest^V^Dtest<86>^C123<98>^@^A^F^Etest1^V^Etest1
+
+* ^P为iVersion的|HEAD|，占一个byte，^A为iVersion的|BUF|，也占一个byte
