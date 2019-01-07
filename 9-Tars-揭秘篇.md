@@ -501,7 +501,7 @@ response.writeTo方法是在RequestF.h中实现的，继续看代码：
 
 * 根据上面思路，整理出下面的逻辑处理顺序
 
-![Tars协议序列化示例](https://github.com/Myicefrog/tars-img/blob/master/img/9.2.6/Tars%E5%8D%8F%E8%AE%AE%E5%BA%8F%E5%88%97%E5%8C%96%E7%A4%BA%E4%BE%8B.png)
+![Tars协议序列化示例](https://github.com/Myicefrog/tars-img/blob/master/img/9.2.6/Tars%E5%8D%8F%E8%AE%AE%E5%BA%8F%E5%88%97%E5%8C%96%E7%A4%BA%E4%BE%8B.jpg)
 
 根据上面的逻辑图，可以得到序列化后的真实数据
 
