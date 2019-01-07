@@ -499,9 +499,12 @@ response.writeTo方法是在RequestF.h中实现的，继续看代码：
 1746         }
 ```
 
-* 根据上面思路，整理出下面的逻辑处理顺序
+* 根据上面思路，整理出下面的逻辑处理顺序（图片看不清楚，可右键选择“在新标签页中打开图片”）
 
 ![Tars协议序列化示例](https://github.com/Myicefrog/tars-img/blob/master/img/9.2.6/Tars%E5%8D%8F%E8%AE%AE%E5%BA%8F%E5%88%97%E5%8C%96%E7%A4%BA%E4%BE%8B.jpg)
 
 根据上面的逻辑图，可以得到序列化后的真实数据
 
+![Tars协议序列化-真实数据](https://github.com/Myicefrog/tars-img/blob/master/img/9.2.6/Tars%E5%8D%8F%E8%AE%AE%E5%BA%8F%E5%88%97%E5%8C%96%E7%A4%BA%E4%BE%8B-%E7%9C%9F%E5%AE%9E%E6%95%B0%E6%8D%AE.jpg)
+
+在调试demo时候，打印出来的数据默认是字符的，所以可以看到iVersion第一个打印出来的字符是^P（即整数16）
