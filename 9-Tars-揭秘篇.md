@@ -512,10 +512,21 @@ response.writeTo方法是在RequestF.h中实现的，继续看代码：
 
 ## 9.2.7 <a id="main-chapter-9.2.7"> 协议反序列化分析
 
-理解了协议的序列化，反序列化就比较简单了，假设已经知道iVersion的反序列化数据为^P^A，其中
+理解了协议的序列化，反序列化就比较简单了，假设已经知道iVersion的反序列化数据为^P^A，其中|HEAD|为^P(注意，HEAD只占一个Byte)
 
+* ^P转为十进制整数为16，转为二进制为00010000
 
-再复习下代码中是如何反序列化的：（以9.2.3节中的代码为例）
+* 将数据00010000右移4位为00000001，这就是TAG的值1
+
+* 将数据00010000做与运算：00010000 & 0x0F = 0, 这就是TYPE的值0，即TarsHeadeChar
+
+* 知道了TYPE的值，后面|BUF|所占长度可由TYPE得到，本例中也占一个字节，及^A，转为十进制整数为1
+
+* 这样就完成了iVersion的反序列化
+
+## 9.2.8 <a id="main-chapter-9.2.8"> 协议反序列化实例
+
+再复习下9.2.3节的代码中是如何反序列化的
 
 ```
 //learn-tars/tup/main.cpp
@@ -563,10 +574,56 @@ response.writeTo方法是在RequestF.h中实现的，继续看代码：
 179         }
 ```
 
-以iVersion为例，简单描述下反序列化过程，注意反序列化也是严格依赖TAG值的，例如上面代码中iVersion为1，cPacketType为2等等
+同样以iVersion为例，简要说明代码处理流程：
 
-* 9.2.3节proto-demo打印出的序列化数据如下：
+* 上面170行代码会调用：
 
-^P^A,0^AL\m^@^@^GI am okx^@^A^F^Dtest^V^Dtest<86>^C123<98>^@^A^F^Etest1^V^Etest1
+```
+//learn-tars/tup/Tars.h
+1105         void read(Short& n, uint8_t tag, bool isRequire = true)
+1106         {
+1107             std::cout<<"read Short "<<std::endl;
+1108             uint8_t headType = 0, headTag = 0;
+1109             bool skipFlag = false;
+                 //TarsSkipToTag方法会确认TYPE和TAG的值
+1110             TarsSkipToTag(skipFlag, tag, headType, headTag);
+1111             if (tars_likely(skipFlag))
+1112             {
+                     //根据headType的值确定后面|BUF|内容的长度
+1113                 switch (headType)
+1114                 {
+1115                 case TarsHeadeZeroTag:
+1116                 std::cout<<"read Short TarsHeadeZeroTag"<<std::endl;
+1117                     n = 0;
+1118                     break;
+1119                 case TarsHeadeChar:
+1120                 std::cout<<"read Char TarsHeadeChar"<<std::endl;
+1121                     TarsReadTypeBuf(*this, n, Char);
+1122                     break;
+1123                 case TarsHeadeShort:
+1124                 std::cout<<"read Short TarsHeadeShort"<<std::endl;
+1125                     TarsReadTypeBuf(*this, n, Short);
+1126                     n = ntohs(n);
+1127                     break;
+1128                 default:
+1129                     {
+1130                         char s[64];
+1131                         snprintf(s, sizeof(s), "read 'Short' type mism
+     atch, tag: %d, get type: %d.", tag, headType);
+1132                         throw TarsDecodeMismatch(s);
+1133                     }
+1134                 }
+1135             }
+1136             else if (tars_unlikely(isRequire))
+1137             {
+1138                 char s[64];
+1139                 snprintf(s, sizeof(s), "require field not exist, tag: 
+     %d, headTag: %d", tag, headTag);
+1140                 throw TarsDecodeRequireNotExist(s);
+1141             }
+1142             std::cout<<"read Short n is "<<n<<std::endl;
+1143 
+1144         }
+```
 
-* ^P为iVersion的|HEAD|，占一个byte，^A为iVersion的|BUF|，也占一个byte
+
