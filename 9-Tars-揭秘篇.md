@@ -63,7 +63,7 @@ Tars服务模型图如下：
 
 * 4、客户端----->反序列化----->原始返回数据
 
-现在来看Tars RPC中是怎么实现上面第3、4步的：
+现在来看Tars 官方RPC源码中是怎么实现上面第3、4步的：
 
 首先是服务端将数据序列化：
 
@@ -367,5 +367,136 @@ do { \
 
 ## 9.2.6 <a id="main-chapter-9.2.6"> 协议序列化实例
 
-以 9.2.3 节中的demo为例，举个实际例子说明数据是怎样被序列化的
+以 9.2.3 节中的demo为例，举例说明数据是怎样被序列化的
 
+```
+//learn-tars/tup/main.cpp
+ 14     TarsOutputStream<BufferWriter> os;
+ 15 
+ 16     string res = "I am ok";
+ 17 
+ 18     vector<char> buffer;
+ 19 
+ 20     buffer.assign(res.begin(),res.end());
+ 21 
+ 22     map<string, string> status;
+ 23 
+ 24     status["test"] = "test";
+ 25 
+ 26     map<string, string> _responseContext;
+ 27 
+ 28     _responseContext["test1"] = "test1";
+ 29 
+ 30     ResponsePacket response;
+ 31 
+ 32     response.iRequestId     = 1;
+ 33     response.iMessageType   = 0;
+ 34     response.cPacketType    = TARSNORMAL;
+ 35     response.iVersion       = TARSVERSION;
+ 36     response.status         = status;
+ 37     response.sBuffer        = buffer;
+ 38     response.sResultDesc    = "123";
+ 39     response.context        = _responseContext;
+ 40     response.iRet           = 0;
+ 41 
+ 42     response.writeTo(os);
+
+```
+
+* 14行声明了序列化容器
+
+* 16-28行准备了测试数据
+
+* 30-40行对response进行了数据填充
+
+* 42行调用了response.writeTo方法进行序列化
+
+response.writeTo方法是在RequestF.h中实现的，继续看代码：
+
+```
+//learn-tars/tup/RequestF.h
+147         template<typename WriterT>
+148         void writeTo(tars::TarsOutputStream<WriterT>& _os) const
+149         {
+150             _os.write(iVersion, 1);
+151             _os.write(cPacketType, 2);
+152             _os.write(iRequestId, 3);
+153             _os.write(iMessageType, 4);
+154             _os.write(iRet, 5);
+155             _os.write(sBuffer, 6);
+156             _os.write(status, 7);
+157             if (sResultDesc != "")
+158             {
+159                 _os.write(sResultDesc, 8);
+160             }
+161             if (context.size() > 0)
+162             {
+163                 _os.write(context, 9);
+164             }
+165         }
+
+```
+
+* 150-164行说明了序列化的顺序
+
+> 注意：iVersion为Short，当值在-128和127之间时，是当作Char类型进行处理的，见如下代码：
+
+```
+//learn-tars/tup/Tars.h
+1753         void write(Short n, uint8_t tag)
+1754         {
+1755             std::cout<<"write Short "<<n<<" tag is "<<(int)tag<<std::
+     endl;
+1756             //if(n >= CHAR_MIN && n <= CHAR_MAX){
+1757             if (n >= (-128) && n <= 127)
+1758             {
+1759                 write((Char) n, tag);
+1760             }
+1761             else
+1762             {
+1763                 /*
+1764                 DataHead h(DataHead::eShort, tag);
+1765                 h.writeTo(*this);
+1766                 n = htons(n);
+1767                 this->writeBuf(&n, sizeof(n));
+1768                 */
+1769                 TarsWriteToHead(*this, TarsHeadeShort, tag);
+1770                 n = htons(n);
+1771                 TarsWriteShortTypeBuf(*this, n, (*this)._len);
+1772             }
+1773         }
+```
+
+> 而在Char类型处理时候，n为0时候，TYPE取值TarsHeadeZeroTag，不为0时候，TYPE取值TarsHeadeChar，见如下代码：
+
+```
+//learn-tars/tup/Tars.h
+1722         void write(Char n, uint8_t tag)
+1723         {   
+1724             std::cout<<"write Char "<<n<<" tag is "<<(int)tag<<std::e
+     ndl;        
+1725             /*
+1726             DataHead h(DataHead::eChar, tag);
+1727             if(n == 0){
+1728                 h.setType(DataHead::eZeroTag);
+1729                 h.writeTo(*this);
+1730             }else{
+1731                 h.writeTo(*this);
+1732                 this->writeBuf(&n, sizeof(n));
+1733             }
+1734             */ 
+1735             if (tars_unlikely(n == 0))
+1736             {   
+1737                 std::cout<<"write n == 0 "<<n<<std::endl;
+1738                 TarsWriteToHead(*this, TarsHeadeZeroTag, tag);
+1739             }
+1740             else
+1741             {   
+1742                 std::cout<<"write n != 0 "<<n<<std::endl;
+1743                 TarsWriteToHead(*this, TarsHeadeChar, tag);
+1744                 TarsWriteCharTypeBuf(*this, n, (*this)._len);
+1745             }
+1746         }
+```
+
+* 根据上面思路，整理出下面的处理顺序
