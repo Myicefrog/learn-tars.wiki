@@ -626,6 +626,78 @@ response.writeTo方法是在RequestF.h中实现的，继续看代码：
 1144         }
 ```
 
-* 1110行函数会确认TYPE和TAG的值
+* 1110行函数TarsSkipToTag会确认TYPE和TAG的值
 
 * 1113行会根据headType的值确定后面|BUF|内容的长度
+
+再看下TarsSkipToTag是怎么处理的：
+
+```
+//learn-tars/tup/Tars.h
+335 #define TarsSkipToTag(flag, tag, retHeadType, retHeadTag) \
+ 336 do { \
+ 337     try \
+ 338     { \
+ 339         uint8_t nextHeadType, nextHeadTag; \
+ 340         while (!ReaderT::hasEnd()) \
+ 341         { \
+ 342             size_t len = 0; \
+                 //TarsPeekFromHead里进行了运算，得到TYPE和TAGE
+ 343             TarsPeekFromHead(*this, nextHeadType, nextHeadTag, len); \
+ 344             if (tars_unlikely(nextHeadType == TarsHeadeStructEnd || ta
+     g < nextHeadTag)) \
+ 345             { \
+ 346                 break; \
+ 347             } \
+ 348             if (tag == nextHeadTag) \
+ 349             { \
+ 350                 std::cout<<"TarsSkipToTag tag == nextHeadTag"<<std::en
+     dl; \
+ 351                 (retHeadType) = nextHeadType; \
+ 352                 (retHeadTag) = nextHeadTag; \
+ 353                 TarsReadHeadSkip(*this, len); \
+ 354                 (flag) = true; \
+ 355                 break; \
+ 356             } \
+ 357             std::cout<<"TarsSkipToTag tag != nextHeadTag"<<std::endl; 
+     \
+ 358             TarsReadHeadSkip(*this, len); \
+ 359             skipField(nextHeadType); \
+ 360         } \
+ 361     } \
+ 362     catch (TarsDecodeException& e) \
+ 363     { \
+ 364     } \
+ 365 } while(0)
+
+```
+
+* 343 行TarsPeekFromHead函数里得到了nextHeadType和nextHeadTag，对应着9.2.7节中的运算
+
+```
+//learn-tars/tup/Tars.h
+ 255 #define TarsPeekFromHead(is, type, tag, n) \
+ 256 do { \
+ 257     std::cout<<"TarsPeekFromHead begin"<<std::endl; \
+ 258     (n) = 1; \
+ 259     uint8_t typeTag, tmpTag; \
+ 260     TarsPeekTypeBuf(is, typeTag, 0, uint8_t); \
+ 261     std::cout<<"TarsPeekFromHead typeTag "<<(int)typeTag<<std::endl; \
+ 262     tmpTag = typeTag >> 4; \
+ 263     std::cout<<"TarsPeekFromHead tmpTag "<<(int)tmpTag<<std::endl; \
+ 264     (type) = (typeTag & 0x0F); \
+ 265     std::cout<<"TarsPeekFromHead type "<<(int)type<<std::endl; \
+ 266     if(tars_unlikely(tmpTag == 15)) \
+ 267     { \
+ 268         std::cout<<"TarsPeekFromHead unlikely tmpTag "<<(int)tmpTag<<s
+     td::endl; \
+ 269         TarsPeekTypeBuf(is, tag, 1, uint8_t); \
+ 270         (n) += 1; \
+ 271     } \
+ 272     else \
+ 273     { \
+ 274         (tag) = tmpTag; \
+ 275     } \
+ 276 } while(0)
+```
+
