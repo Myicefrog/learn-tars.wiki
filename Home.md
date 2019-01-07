@@ -16,4 +16,6 @@
 
 [8 Framework篇：AdminRegistryServer](https://github.com/Myicefrog/learn-tars/wiki/8-Framework%E7%AF%87%EF%BC%9AAdminRegistryServer)
 
+[9 Tars 揭秘篇](https://github.com/Myicefrog/learn-tars/wiki/9-Tars-%E6%8F%AD%E7%A7%98%E7%AF%87)
+
 未完=====
