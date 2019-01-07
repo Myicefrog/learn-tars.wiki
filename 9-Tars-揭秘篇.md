@@ -41,6 +41,7 @@ Tars服务模型图如下：
 
 * 5 AsyncThread线程从ReqInfoQueue中获取ReqMessage进行回调函数的处理
 
+**后续会根据上面的框架，去逐步分析其中的一些细节，探究Tars高性能的一些“秘密”**
 
 # 9.2 <a id="main-chapter-9.2"></a> Tars协议
 
