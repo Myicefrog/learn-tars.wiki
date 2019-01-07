@@ -8,6 +8,7 @@
 >     * [9.2.5 协议序列化分析-BUF](#main-chapter-9.2.5)
 >     * [9.2.6 协议序列化实例](#main-chapter-9.2.6)
 >     * [9.2.7 协议反序列化分析](#main-chapter-9.2.7)
+>     * [9.2.8 协议反序列化实例](#main-chapter-9.2.8)
 
 # 9.1 <a id="main-chapter-9.1"></a>Tars RPC服务模型概览
 
