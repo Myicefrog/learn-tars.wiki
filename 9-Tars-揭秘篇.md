@@ -500,7 +500,7 @@ response.writeTo方法是在RequestF.h中实现的，继续看代码：
 1746         }
 ```
 
-* 根据上面思路，整理出下面的逻辑处理顺序（图片看不清楚，可右键选择“在新标签页中打开图片”）
+* 根据上面思路，可以看到其他类型的数据也都对应着一套HEAD和BUF的拼装方法，由此可以整理出demo中数据的逻辑处理顺序（如果图片看不清楚，可右键选择“在新标签页中打开图片”）
 
 ![Tars协议序列化示例](https://github.com/Myicefrog/tars-img/blob/master/img/9.2.6/Tars%E5%8D%8F%E8%AE%AE%E5%BA%8F%E5%88%97%E5%8C%96%E7%A4%BA%E4%BE%8B.jpg)
 
@@ -626,4 +626,6 @@ response.writeTo方法是在RequestF.h中实现的，继续看代码：
 1144         }
 ```
 
+* 1110行函数会确认TYPE和TAG的值
 
+* 1113行会根据headType的值确定后面|BUF|内容的长度
